@@ -37,7 +37,7 @@ function appendString (classSet, str) {
 	const length = array.length;
 
 	for (let i = 0; i < length; i++) {
-		classSet[array[i]] = true;
+		if (array[i]) classSet[array[i]] = true;
 	}
 }
 

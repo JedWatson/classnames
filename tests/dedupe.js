@@ -14,6 +14,11 @@ describe('dedupe', () => {
 		}), 'a f');
 	});
 
+	it('ignores empty tokens around whitespace-delimited classes', () => {
+		assert.equal(dedupe('a ', ' b', '\tc\n', 'b'), 'a b c');
+		assert.equal(dedupe('a', '   ', 'b'), 'a b');
+	});
+
 	it('should dedupe', () => {
 		assert.equal(dedupe('foo', 'bar', 'foo', 'bar', { foo: true }), 'foo bar');
 	});
