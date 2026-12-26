@@ -56,7 +56,12 @@ function appendObject (classSet, object) {
 		object.toString !== Object.prototype.toString &&
 		!object.toString.toString().includes('[native code]')
 	) {
-		classSet[object.toString()] = true;
+		const result = object.toString();
+		if (typeof result === 'string' && SPACE.test(result)) {
+			appendString(classSet, result);
+		} else {
+			classSet[result] = true;
+		}
 		return;
 	}
 
@@ -64,7 +69,16 @@ function appendObject (classSet, object) {
 		if (hasOwn.call(object, k)) {
 			// Set value to false instead of deleting it to avoid changing object structure.
 			// https://www.smashingmagazine.com/2012/11/writing-fast-memory-efficient-javascript/#de-referencing-misconceptions
-			classSet[k] = !!object[k];
+			if (SPACE.test(k)) {
+				const parts = k.split(SPACE);
+				for (let i = 0; i < parts.length; i++) {
+					if (parts[i]) {
+						classSet[parts[i]] = !!object[k];
+					}
+				}
+			} else {
+				classSet[k] = !!object[k];
+			}
 		}
 	}
 }
