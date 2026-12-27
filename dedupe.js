@@ -69,15 +69,18 @@ function appendObject (classSet, object) {
 		if (hasOwn.call(object, k)) {
 			// Set value to false instead of deleting it to avoid changing object structure.
 			// https://www.smashingmagazine.com/2012/11/writing-fast-memory-efficient-javascript/#de-referencing-misconceptions
+			const enabled = !!object[k];
 			if (SPACE.test(k)) {
-				const parts = k.split(SPACE);
-				for (let i = 0; i < parts.length; i++) {
-					if (parts[i]) {
-						classSet[parts[i]] = !!object[k];
+				// A key can name several classes, as in { 'a b': true };
+				// record each one so dedupe and falsy removal apply per class.
+				const array = k.split(SPACE);
+				for (let i = 0; i < array.length; i++) {
+					if (array[i]) {
+						classSet[array[i]] = enabled;
 					}
 				}
 			} else {
-				classSet[k] = !!object[k];
+				classSet[k] = enabled;
 			}
 		}
 	}
