@@ -74,6 +74,22 @@ describe('dedupe', () => {
 		assert.equal(dedupe(['a', ['b', ['c', {d: true}]]]), 'a b c d');
 	});
 
+	it('dedupes classes named by a multi-class object key', () => {
+		assert.equal(dedupe({ 'a b': true }, 'a'), 'a b');
+		assert.equal(dedupe('a', 'b', { 'a b': false }), '');
+	});
+
+	it('reads a multi-class object key value only once', () => {
+		let reads = 0;
+		const flags = { get 'a b'() { return ++reads === 1; } };
+		assert.equal(dedupe(flags), 'a b');
+		assert.equal(reads, 1);
+	});
+
+	it('dedupes classes returned by a custom toString()', () => {
+		assert.equal(dedupe({ toString: () => 'a b' }, 'a'), 'a b');
+	});
+
 	it('handles own toString() method defined on object', () => {
 		assert.equal(dedupe({
 			toString: () => { return 'classFromMethod'; }
