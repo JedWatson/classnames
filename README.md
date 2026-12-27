@@ -188,26 +188,23 @@ Real-world example:
 
 ```js
 /* components/submit-button.js */
-import { useState } from 'react';
 import classNames from 'classnames/bind';
 import styles from './submit-button.css';
 
 const cx = classNames.bind(styles);
 
 export default function SubmitButton ({ store, form }) {
-  const [submissionInProgress, setSubmissionInProgress] = useState(store.submissionInProgress);
-  const [errorOccurred, setErrorOccurred] = useState(store.errorOccurred);
-  const [valid, setValid] = useState(form.valid);
-
+  const { submissionInProgress, errorOccurred } = store;
+  const disabled = !form.valid || submissionInProgress;
   const text = submissionInProgress ? 'Processing...' : 'Submit';
   const className = cx({
     base: true,
     inProgress: submissionInProgress,
     error: errorOccurred,
-    disabled: valid,
+    disabled,
   });
 
-  return <button className={className}>{text}</button>;
+  return <button className={className} disabled={disabled}>{text}</button>;
 }
 ```
 
